@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>net10.0-windows</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IncludeWin7)' == 'true'">net10.0-windows;net6.0-windows</TargetFrameworks>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>LitePrint</AssemblyName>
+    <RootNamespace>LitePrint.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.2.3</Version>
+    <InformationalVersion Condition="'$(TargetFramework)' == 'net6.0-windows'">0.2.3-win7</InformationalVersion>
+    <Product Condition="'$(TargetFramework)' != 'net6.0-windows'">轻印 LitePrint</Product>
+    <Product Condition="'$(TargetFramework)' == 'net6.0-windows'">轻印 LitePrint Win7 兼容版</Product>
+    <AssemblyTitle>轻印 LitePrint</AssemblyTitle>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LitePrint.Core\LitePrint.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\AppIcon.png" />
+  </ItemGroup>
+</Project>

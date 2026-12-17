@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>轻印 LitePrint 图标</title>
+  <!-- 清新扁平：薄荷青圆角底板 + 白色纸张 + 嫩叶印记；所有形状均为实色，无渐变 -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#0D9488"/>
+  <!-- 纸张的扁平偏移底面 -->
+  <path d="M88 48 H154 L190 84 V194 Q190 216 168 216 H88 Q66 216 66 194 V70 Q66 48 88 48 Z" fill="#0A6F66" transform="translate(0 6)" opacity="0.9"/>
+  <!-- 白色纸张，右上角折角 -->
+  <path d="M88 42 H154 L190 78 V192 Q190 214 168 214 H88 Q66 214 66 192 V64 Q66 42 88 42 Z" fill="#FFFFFF"/>
+  <path d="M154 42 Q156 76 190 78 Z" fill="#B7EFE3"/>
+  <!-- 一叶嫩芽：清新绿主叶 + 浅薄荷副叶 + 深青叶脉 -->
+  <path d="M103 123 C101 100 117 80 147 78 C146 104 130 123 107 125 Z" fill="#22C58B"/>
+  <path d="M102 125 C92 123 84 116 82 104 C96 104 105 111 107 122 Z" fill="#6EE7B7"/>
+  <path d="M107 122 C117 109 130 96 143 85" fill="none" stroke="#0B6F65" stroke-width="5" stroke-linecap="round"/>
+  <path d="M103 122 C97 116 91 110 85 107" fill="none" stroke="#0B6F65" stroke-width="4" stroke-linecap="round"/>
+  <!-- 两行打印墨线 -->
+  <rect x="92" y="154" width="72" height="12" rx="6" fill="#0F766E"/>
+  <rect x="92" y="176" width="48" height="12" rx="6" fill="#9ADFD2"/>
+</svg>

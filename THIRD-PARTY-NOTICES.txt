@@ -1,0 +1,64 @@
+轻印 LitePrint 0.2.3 · 第三方软件声明 / Third-party notices
+
+以下清单覆盖两个 Windows x64 自包含版本。路径均相对于 licenses/。
+再分发时请保留本文件和整个 licenses/ 目录。各组件适用各自的许可证。
+
+Windows x64 标准版
+  Microsoft.NETCore.App.Runtime.win-x64 10.0.16  →  NETCore-10.0.16/
+  Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.16  →  WindowsDesktop-10.0.16/
+  bblanchon.PDFium.Win32 160.0.8193  →  PDFium/8193/
+  Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2  →  Microsoft-8/
+  Microsoft.Extensions.Logging.Abstractions 8.0.3  →  Microsoft-8/
+  PDFsharp 6.2.4  →  PDFsharp-6.2.4/
+  PDFtoImage 6.0.0  →  PDFtoImage-6.0.0/
+  SkiaSharp 4.159.0  →  SkiaSharp-4.159.0/
+  SkiaSharp.NativeAssets.Win32 4.159.0  →  SkiaSharp-4.159.0/
+
+Windows 7 x64 兼容版
+  Microsoft.NETCore.App.Runtime.win-x64 6.0.36  →  NETCore-6.0.36/
+  Microsoft.WindowsDesktop.App.Runtime.win-x64 6.0.36  →  WindowsDesktop-6.0.36/
+  bblanchon.PDFium.Win32 130.0.6721  →  PDFium/6721/
+  Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2  →  Microsoft-8/
+  Microsoft.Extensions.Logging.Abstractions 8.0.3  →  Microsoft-8/
+  PDFsharp 6.2.4  →  PDFsharp-6.2.4/
+  PDFtoImage 4.1.1  →  PDFtoImage-4.1.1/
+  SkiaSharp 2.88.8  →  SkiaSharp-2.88.8/
+  SkiaSharp.NativeAssets.Win32 2.88.8  →  SkiaSharp-2.88.8/
+  System.Formats.Asn1 8.0.2  →  Microsoft-8/
+  System.Security.Cryptography.Pkcs 8.0.2  →  Microsoft-8/
+
+许可与来源
+
+Microsoft .NET、Windows Desktop、Microsoft.Extensions 和 System 库采用 MIT。
+NETCore、WindowsDesktop、Microsoft-8 目录保留对应 NuGet 包内的许可及声明。
+Microsoft-8 下四个包的许可及声明分别相同，合并保存。标准版的
+System.Security.Cryptography.Pkcs 10.0.16 随框架提供，参见 NETCore-10.0.16/。
+WindowsDesktop 另附 WPF 与 Windows Forms 对应版本的第三方声明。
+  https://raw.githubusercontent.com/dotnet/wpf/v6.0.36/THIRD-PARTY-NOTICES.TXT
+  https://raw.githubusercontent.com/dotnet/winforms/v6.0.36/THIRD-PARTY-NOTICES.TXT
+  https://raw.githubusercontent.com/dotnet/wpf/v10.0.16/THIRD-PARTY-NOTICES.TXT
+  https://raw.githubusercontent.com/dotnet/winforms/v10.0.16/THIRD-PARTY-NOTICES.TXT
+
+SkiaSharp 和 SkiaSharp.NativeAssets.Win32 共用对应版本目录中的 MIT 许可。
+原生库中 Skia 和其他组件的条款见同目录 THIRD-PARTY-NOTICES.txt。
+
+PDFsharp 与 PDFtoImage 采用 MIT。原文取自以下版本。
+  https://raw.githubusercontent.com/sungaila/PDFtoImage/6055f2a54b6930009b05c2817b08b96406fdf5cb/LICENSE
+  https://raw.githubusercontent.com/sungaila/PDFtoImage/49db0484a71b3c6718c2e046b06158283952489e/LICENSE
+  https://raw.githubusercontent.com/empira/PDFsharp/v6.2.4/LICENSE
+
+bblanchon.PDFium.Win32 的 NuGet 元数据声明 Apache-2.0，全文见 PDFium/Apache-2.0.txt。
+  160.0.8193  Copyright © Benoît Blanchon 2017-2025
+  130.0.6721  Copyright © Benoit Blanchon 2017-2024
+  https://www.apache.org/licenses/LICENSE-2.0.txt
+
+PDFium 本体采用 BSD 三条款，内含组件另有各自条款。以下归档与相应的
+pdfium.dll 对应，保留了归档内的许可文件。8193 的根 LICENSE 为封装项目的
+MIT 许可，PDFium 条款见 8193/licenses/pdfium.txt，其余见同目录各文件。
+6721 的 LICENSE 合并收录 PDFium 及其第三方声明。
+  https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8193/pdfium-win-x64.tgz
+  https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6721/pdfium-win-x64.tgz
+
+Portions of this software are copyright © The FreeType Project (www.freetype.org).
+All rights reserved.
+This software is based in part on the work of the Independent JPEG Group.

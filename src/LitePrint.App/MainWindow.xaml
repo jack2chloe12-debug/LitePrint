@@ -1,0 +1,424 @@
+<Window x:Class="LitePrint.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:LitePrint.App.Controls"
+        Title="轻印 LitePrint" Icon="Assets/AppIcon.ico" Height="820" Width="1280" MinWidth="760" MinHeight="560"
+        Background="{StaticResource BgBrush}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13"
+        Foreground="{StaticResource InkBrush}" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+        WindowStartupLocation="CenterScreen" AllowDrop="True">
+  <Grid x:Name="WorkspaceGrid">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- 顶栏：主动作一行，低频操作收进「版式 / 更多」 -->
+    <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+      <DockPanel Margin="12,0,12,0" Height="52" LastChildFill="False">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+          <Image Width="32" Height="32" Source="Assets/AppIcon.png" Margin="0,0,6,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock x:Name="BrandTitle" Text="轻印 LitePrint" FontSize="15" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="ImportButton" Content="＋ 导入" Padding="11,5,11,5" Margin="2,0" ToolTip="导入 PDF / JPG / PNG（Ctrl+O）"/>
+          <ToggleButton x:Name="TextToolToggle" Style="{StaticResource ToolToggle}" Content="文字" Padding="10,5,10,5" Margin="2,0" ToolTip="添加文字：点击后在框内点击放置"/>
+          <Button x:Name="UndoButton" Content="↶" Style="{StaticResource IconButton}" ToolTip="撤销上一步（Ctrl+Z）"/>
+          <Button x:Name="RedoButton" Content="↷" Style="{StaticResource IconButton}" ToolTip="恢复（Ctrl+Y）"/>
+          <Border Width="1" Height="20" Background="{StaticResource LineBrush}" Margin="5,0,7,0"/>
+          <CheckBox x:Name="FinalPreviewCheck" Content="最终预览" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="只看会印出的内容并自动锁定编辑；取消勾选回到编辑"/>
+          <Button x:Name="ExportButton" Content="导出 PDF" Style="{StaticResource BlueButton}" Padding="10,5,10,5" Margin="2,0" ToolTip="导出当前排版的 A4 PDF（Ctrl+S）"/>
+          <Button x:Name="PrintButton" Content="打印" Style="{StaticResource PrimaryButton}" Padding="12,5,12,5" Margin="2,0" ToolTip="检查并提交打印（Ctrl+P）"/>
+          <Border Width="1" Height="20" Background="{StaticResource LineBrush}" Margin="5,0,7,0"/>
+          <Button x:Name="SidebarToggleButton" Content="属性" Padding="9,5,9,5" Margin="2,0" ToolTip="展开 / 收起右侧属性面板（精调）"/>
+          <Button x:Name="LayoutToggleButton" Content="⚙ 版式" Padding="9,5,9,5" Margin="2,0" ToolTip="页面与版式：边距、间距、边框、裁切线、框操作"/>
+          <Button x:Name="MoreButton" Content="···" Style="{StaticResource IconButton}" ToolTip="更多：粘贴、上下互换、全部清空、打印测试页">
+            <Button.ContextMenu>
+              <ContextMenu>
+                <MenuItem x:Name="MorePasteItem" Header="粘贴（Ctrl+V）"/>
+                <MenuItem x:Name="MoreSwapItem" Header="上下框互换"/>
+                <MenuItem x:Name="MoreClearAllItem" Header="全部清空"/>
+                <Separator/>
+                <MenuItem x:Name="MoreTestPageItem" Header="打印测试页"/>
+              </ContextMenu>
+            </Button.ContextMenu>
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- 打印结果顶部提醒：提交成功或失败后显示在工作区上方，直到用户关闭或开始下一次打印 -->
+    <Border x:Name="TopNoticeBanner" Grid.Row="1" Visibility="Collapsed" Margin="12,10,12,0" Background="{StaticResource AccentSoftBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1,1,1,3" CornerRadius="12" Padding="12,8,12,8">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Border x:Name="TopNoticeBadge" Grid.Column="0" Width="34" Height="34" CornerRadius="10" Background="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0">
+          <TextBlock x:Name="TopNoticeBadgeText" Text="✓" Foreground="#FFFFFF" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock x:Name="TopNoticeTitle" Text="已提交打印任务" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"/>
+          <TextBlock x:Name="TopNoticeDetail" FontSize="12.5" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" LineHeight="18" Margin="0,2,0,0"/>
+        </StackPanel>
+        <Button x:Name="TopNoticeDismissButton" Grid.Column="2" Content="知道了" Style="{StaticResource PillButton}" VerticalAlignment="Center" Margin="10,0,0,0" ToolTip="关闭顶部打印提醒"/>
+      </Grid>
+    </Border>
+
+    <!-- 主体：画布 + 可收起属性栏 + 浮层版式抽屉 -->
+    <Grid x:Name="BodyGrid" Grid.Row="2" Background="{StaticResource BgBrush}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition x:Name="SidebarColumn" Width="350"/>
+      </Grid.ColumnDefinitions>
+
+      <Grid Grid.Column="0" Margin="12,10,12,8">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" x:Name="PreviewBorder" Margin="0,0,0,8" Background="#F3F7FD" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,1,1,2" CornerRadius="14">
+          <Grid x:Name="PreviewOverlayHost" ClipToBounds="True">
+            <ScrollViewer x:Name="PreviewScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="0" Background="Transparent" Focusable="False">
+              <Grid Margin="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <controls:PageView x:Name="Page" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Grid>
+            </ScrollViewer>
+
+            <!-- 框角清空 / 分隔带互换 浮层按钮 -->
+            <Button x:Name="TopClearChip" Content="✕" Width="24" Height="24" Padding="0" HorizontalAlignment="Left" VerticalAlignment="Top" Panel.ZIndex="8" Visibility="Collapsed" ToolTip="清空上框"/>
+            <Button x:Name="BottomClearChip" Content="✕" Width="24" Height="24" Padding="0" HorizontalAlignment="Left" VerticalAlignment="Top" Panel.ZIndex="8" Visibility="Collapsed" ToolTip="清空下框"/>
+            <Button x:Name="SwapDividerChip" Content="⇅ 互换" Padding="8,3,8,3" HorizontalAlignment="Left" VerticalAlignment="Top" Panel.ZIndex="8" Visibility="Collapsed" ToolTip="上下框互换"/>
+
+            <!-- 最终预览锁定横幅：不占侧栏宽度 -->
+            <Border x:Name="FinalPreviewBanner" Visibility="Collapsed" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="10,10,10,0" Background="#ECFDF5" BorderBrush="#6EE7B7" BorderThickness="1,1,1,2" CornerRadius="10" Padding="12,6" Panel.ZIndex="10">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="最终预览已锁定 · 所见即所印" FontWeight="SemiBold" Foreground="#065F46" VerticalAlignment="Center"/>
+                <TextBlock x:Name="FinalPreviewSummaryText" Foreground="#065F46" Margin="10,0,10,0" VerticalAlignment="Center"/>
+                <Button x:Name="ReturnToEditButton" Content="返回编辑" Style="{StaticResource PillButton}" Margin="0" Padding="8,3,8,3"/>
+              </StackPanel>
+            </Border>
+
+            <!-- 选中对象悬浮胶囊工具条 -->
+            <Border x:Name="FloatingToolbar" Visibility="Collapsed" Background="#FFFFFF" BorderBrush="#C5D4E5" BorderThickness="1,1,1,2" CornerRadius="11" Padding="4,4" HorizontalAlignment="Left" VerticalAlignment="Top" Panel.ZIndex="12">
+              <StackPanel>
+                <StackPanel x:Name="TicketPill" Orientation="Horizontal">
+                  <Button x:Name="PillRotateButton" Content="↻ 90°" Style="{StaticResource PillButton}" ToolTip="顺时针旋转 90°"/>
+                  <Button x:Name="PillFitButton" Content="适应框" Style="{StaticResource PillButton}" ToolTip="适应打印框并居中"/>
+                  <Button x:Name="PillCropButton" Content="裁剪" Style="{StaticResource PillButton}" ToolTip="手动裁剪…"/>
+                  <Button x:Name="PillCopyButton" Content="复制" Style="{StaticResource PillButton}" ToolTip="复制到另一框…"/>
+                  <Button x:Name="PillReplaceButton" Content="替换" Style="{StaticResource PillButton}" ToolTip="替换票据…"/>
+                  <Button x:Name="PillDeleteButton" Content="删除" Style="{StaticResource PillButton}" Foreground="{StaticResource RoseBrush}" ToolTip="删除票据"/>
+                  <Button x:Name="PillDetailButton" Content="精调 ▾" Style="{StaticResource PillButton}" ToolTip="打开属性面板精调尺寸、角度和位置"/>
+                </StackPanel>
+                <StackPanel x:Name="TextPill" Orientation="Horizontal" Visibility="Collapsed">
+                  <Button x:Name="PillFontMinusButton" Content="A−" Style="{StaticResource PillButton}" ToolTip="字号 −1 pt"/>
+                  <Button x:Name="PillFontPlusButton" Content="A+" Style="{StaticResource PillButton}" ToolTip="字号 +1 pt"/>
+                  <Button x:Name="PillBoldButton" Content="B" FontWeight="Bold" Style="{StaticResource PillButton}" ToolTip="加粗 / 取消加粗"/>
+                  <StackPanel x:Name="PillColorDots" Orientation="Horizontal" VerticalAlignment="Center" Margin="3,0,4,0"/>
+                  <Button x:Name="PillAlignButton" Content="左对齐" Style="{StaticResource PillButton}" ToolTip="点击切换对齐方式"/>
+                  <Button x:Name="PillCopyTextButton" Content="复制" Style="{StaticResource PillButton}" ToolTip="复制文字到另一框…"/>
+                  <Button x:Name="PillDeleteTextButton" Content="删除" Style="{StaticResource PillButton}" Foreground="{StaticResource RoseBrush}" ToolTip="删除文字"/>
+                  <Button x:Name="PillTextDetailButton" Content="精调 ▾" Style="{StaticResource PillButton}" ToolTip="打开属性面板精调字体与内容"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- 就地文字编辑 -->
+            <Border x:Name="InlineEditorHost" Visibility="Collapsed" Background="#FFFFFF" BorderBrush="{StaticResource BlueBrush}" BorderThickness="1.5,1.5,2,2" CornerRadius="7" Padding="2" HorizontalAlignment="Left" VerticalAlignment="Top" Panel.ZIndex="15">
+              <TextBox x:Name="InlineTextBox" AcceptsReturn="True" TextWrapping="NoWrap" MinWidth="140" BorderThickness="0" Padding="4,2" VerticalContentAlignment="Top" Background="Transparent" ToolTip="Enter 确认 · Shift+Enter 换行 · Esc 取消"/>
+            </Border>
+
+            <!-- 窄屏缩放胶囊 -->
+            <Border x:Name="FloatingZoomPill" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10" Background="#FFFFFF" BorderBrush="#C5D4E5" BorderThickness="1,1,1,2" CornerRadius="16" Padding="4,3" Panel.ZIndex="13">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="FloatZoomOutButton" Content="−" Style="{StaticResource IconButton}" ToolTip="缩小预览"/>
+                <TextBlock x:Name="FloatingZoomLabel" Text="100%" Width="44" TextAlignment="Center" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
+                <Button x:Name="FloatZoomInButton" Content="＋" Style="{StaticResource IconButton}" ToolTip="放大预览"/>
+                <Button x:Name="FloatFitButton" Content="适应" Style="{StaticResource PillButton}" ToolTip="整页适应窗口"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,1,1,2" CornerRadius="10" Padding="12,6,12,6">
+          <DockPanel>
+            <Border x:Name="StatusDot" Width="8" Height="8" CornerRadius="4" Background="{StaticResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="StatusText" FontSize="12.5" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <!-- 属性侧栏：宽屏停靠可收起；窄屏以 320px 浮层盖在画布右侧 -->
+      <Border x:Name="SidebarBorder" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="350" Background="#F7FAFE" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0" Panel.ZIndex="20">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <Border Grid.Row="0" Padding="16,10,10,8" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Background="#F7FAFE">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0">
+                <TextBlock x:Name="PanelTitle" FontSize="16" FontWeight="Bold" Foreground="{StaticResource InkBrush}" Text="属性"/>
+                <TextBlock x:Name="PanelSubtitle" FontSize="11.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Text="选择纸张上的票据或文字后可精调。"/>
+              </StackPanel>
+              <Button Grid.Column="1" x:Name="CollapseSidebarButton" Content="收起 ›" Style="{StaticResource PillButton}" VerticalAlignment="Top" ToolTip="收起属性面板"/>
+            </Grid>
+          </Border>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="14,10,14,22">
+              <!-- 空态 -->
+              <Border x:Name="EmptyPanel" Style="{StaticResource CardBorder}" Padding="14,12,14,12" Margin="0,2,0,0">
+                <StackPanel>
+                  <TextBlock Text="还没有选中对象" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource InkBrush}"/>
+                  <TextBlock x:Name="EmptySummary" Style="{StaticResource HintText}" Text=""/>
+                  <TextBlock Style="{StaticResource HintText}" Text="• 点击纸张上的票据或文字，会出现悬浮工具条；点「精调」可在这里改尺寸、角度与样式。&#10;• 双击空框，或把 PDF / 图片拖进某个框即可导入；框内也有「导入文件 / 粘贴图片」按钮。&#10;• 拖动对象居中或旋转到 90° 倍数时会自动吸附；按住 Alt 可临时关闭吸附。"/>
+                  <Button x:Name="OpenLayoutFromEmptyButton" Content="打开页面与版式" Style="{StaticResource PillButton}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                </StackPanel>
+              </Border>
+
+              <!-- 票据属性 -->
+              <StackPanel x:Name="TicketPanel" Visibility="Collapsed">
+                <Border Style="{StaticResource CardBorder}" Padding="14,12,14,12" Margin="0,2,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="TicketName" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{StaticResource InkBrush}"/>
+                    <TextBlock x:Name="TicketMeta" FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TicketInfo" FontSize="12" Foreground="{StaticResource InkBrush}" Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="18"/>
+                  </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource SectionLabel}" Text="实际尺寸"/>
+                <Border Style="{StaticResource CardBorder}" Padding="12,10,12,10">
+                  <StackPanel>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Text="宽" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
+                      <TextBox x:Name="WidthBox" Grid.Column="1" HorizontalContentAlignment="Right" ToolTip="内容宽度（mm），回车或离开输入框生效"/>
+                      <TextBlock Grid.Column="2" Text="mm" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                      <TextBlock Grid.Column="4" Text="高" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
+                      <TextBox x:Name="HeightBox" Grid.Column="5" HorizontalContentAlignment="Right" ToolTip="内容高度（mm），回车或离开输入框生效"/>
+                      <TextBlock Grid.Column="6" Text="mm" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                      <TextBlock Text="缩放" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
+                      <TextBox x:Name="ScaleBox" Width="64" HorizontalContentAlignment="Right" ToolTip="相对原始尺寸的百分比"/>
+                      <TextBlock Text="%" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="5,0,14,0"/>
+                      <TextBlock Text="角度" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
+                      <TextBox x:Name="AngleBox" Width="64" HorizontalContentAlignment="Right" ToolTip="顺时针角度（度）"/>
+                      <TextBlock Text="°" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </StackPanel>
+                    <WrapPanel Margin="0,10,0,0">
+                      <Button x:Name="FitFrameButton" Content="适应框" Style="{StaticResource SmallButton}" ToolTip="适应打印框并居中"/>
+                      <Button x:Name="FitWidthButton" Content="适应宽度" Style="{StaticResource SmallButton}"/>
+                      <Button x:Name="FitHeightButton" Content="适应高度" Style="{StaticResource SmallButton}"/>
+                      <Button x:Name="OriginalSizeButton" Content="原始尺寸" Style="{StaticResource SmallButton}" ToolTip="恢复为 100% 原始尺寸（需要可靠的 DPI / 页面尺寸）"/>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource HintText}" Text="默认锁定宽高比：输入宽或高，另一维随比例变化。角度为正表示顺时针。"/>
+                  </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource SectionLabel}" Text="旋转"/>
+                <WrapPanel>
+                  <Button x:Name="RotateCcwButton" Content="↺ 90°" Style="{StaticResource SmallButton}" ToolTip="逆时针旋转 90°"/>
+                  <Button x:Name="RotateCwButton" Content="↻ 90°" Style="{StaticResource SmallButton}" ToolTip="顺时针旋转 90°"/>
+                  <Button x:Name="Rotate180Button" Content="180°" Style="{StaticResource SmallButton}"/>
+                  <Button x:Name="RotateResetButton" Content="恢复 0°" Style="{StaticResource SmallButton}"/>
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource SectionLabel}" Text="裁剪与去白边"/>
+                <Border Style="{StaticResource CardBorder}" Padding="12,10,12,10">
+                  <StackPanel>
+                    <WrapPanel>
+                      <Button x:Name="CropButton" Content="手动裁剪…" Style="{StaticResource SmallButton}"/>
+                      <Button x:Name="RestoreCropButton" Content="恢复原始内容" Style="{StaticResource SmallButton}"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="TicketTrimHint" Style="{StaticResource HintText}" Text=""/>
+                  </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource SectionLabel}" Text="对齐与位置"/>
+                <WrapPanel>
+                  <Button x:Name="AlignLeftButton" Content="靠左" Style="{StaticResource SmallButton}"/>
+                  <Button x:Name="AlignCenterHButton" Content="水平居中" Style="{StaticResource SmallButton}"/>
+                  <Button x:Name="AlignRightButton" Content="靠右" Style="{StaticResource SmallButton}"/>
+                  <Button x:Name="AlignTopButton" Content="靠上" Style="{StaticResource SmallButton}"/>
+                  <Button x:Name="AlignCenterVButton" Content="垂直居中" Style="{StaticResource SmallButton}"/>
+                  <Button x:Name="AlignBottomButton" Content="靠下" Style="{StaticResource SmallButton}"/>
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource SectionLabel}" Text="票据操作"/>
+                <WrapPanel>
+                  <Button x:Name="CopyTicketButton" Content="复制到另一框…" Style="{StaticResource SmallButton}"/>
+                  <Button x:Name="ReplaceTicketButton" Content="替换票据…" Style="{StaticResource SmallButton}"/>
+                  <Button x:Name="DeleteTicketButton" Content="删除票据" Style="{StaticResource DangerButton}" Padding="9,4,9,3" FontSize="12" Margin="0,0,5,5"/>
+                </WrapPanel>
+              </StackPanel>
+
+              <!-- 文字属性 -->
+              <StackPanel x:Name="TextPanel" Visibility="Collapsed">
+                <TextBlock Style="{StaticResource SectionLabel}" Text="文字内容（也可在画布上双击就地编辑）"/>
+                <Border Style="{StaticResource CardBorder}" Padding="12,10,12,10">
+                  <TextBox x:Name="TextContentBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" MaxHeight="190" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Padding="6,6,6,6" ToolTip="支持多行；输入后立即显示在纸张上"/>
+                </Border>
+                <TextBlock Style="{StaticResource SectionLabel}" Text="文字样式"/>
+                <Border Style="{StaticResource CardBorder}" Padding="12,10,12,10">
+                  <StackPanel>
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                      <TextBlock Text="字体" Style="{StaticResource FieldLabel}" Margin="0,0,8,0"/>
+                      <ComboBox x:Name="FontCombo" Grid.Column="1"/>
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="60"/><ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="字号" Style="{StaticResource FieldLabel}" Margin="0,0,8,0"/>
+                      <TextBox x:Name="FontSizeBox" Grid.Column="1" HorizontalContentAlignment="Right" ToolTip="6–96 pt"/>
+                      <TextBlock Grid.Column="2" Text="pt" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="4,0,12,0"/>
+                      <TextBlock Grid.Column="3" Text="颜色" Style="{StaticResource FieldLabel}" Margin="0,0,8,0"/>
+                      <ComboBox x:Name="ColorCombo" Grid.Column="4"/>
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <TextBlock Text="对齐" Style="{StaticResource FieldLabel}" Margin="0,0,8,0"/>
+                      <ComboBox x:Name="AlignCombo" Grid.Column="1" Width="118"/>
+                      <CheckBox x:Name="BoldCheck" Grid.Column="3" Content="加粗" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource SectionLabel}" Text="文字操作"/>
+                <WrapPanel>
+                  <Button x:Name="CopyTextButton" Content="复制文字到另一框" Style="{StaticResource SmallButton}"/>
+                  <Button x:Name="DeleteTextButton" Content="删除文字" Style="{StaticResource DangerButton}" Padding="9,4,9,3" FontSize="12" Margin="0,0,5,5"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource HintText}" Text="双击纸张上的文字可就地编辑（Enter 确认、Shift+Enter 换行、Esc 取消）。拖动可移动；按方向键微调（Shift 为 5 mm）。"/>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+
+      <!-- 页面与版式：独立浮层抽屉，默认隐藏 -->
+      <Border x:Name="LayoutDrawer" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="336" Visibility="Collapsed" Background="#FFFFFF" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,1,1,3" CornerRadius="14" Margin="0,10,10,10" Panel.ZIndex="30">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <Border Grid.Row="0" Padding="16,12,10,10" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+            <DockPanel LastChildFill="False">
+              <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="页面与版式" FontSize="16" FontWeight="Bold" Foreground="{StaticResource InkBrush}"/>
+                <TextBlock Text="A4 纵向 210 × 297 mm · 上下双联，每页 1 张" FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+              </StackPanel>
+              <Button DockPanel.Dock="Right" x:Name="CloseLayoutDrawerButton" Content="✕" Style="{StaticResource IconButton}" VerticalAlignment="Top" ToolTip="关闭（Esc）"/>
+            </DockPanel>
+          </Border>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="14,12,14,20">
+              <TextBlock Style="{StaticResource SectionLabel}" Text="边距与间距（mm）" Margin="0,0,0,6"/>
+              <Border Style="{StaticResource CardBorder}" Padding="12,10,12,10">
+                <StackPanel>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="50"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/>
+                      <ColumnDefinition Width="50"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="左边距" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="MLBox" Grid.Column="1" HorizontalContentAlignment="Right"/>
+                    <TextBlock Grid.Column="3" Text="右边距" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="MRBox" Grid.Column="4" HorizontalContentAlignment="Right"/>
+                  </Grid>
+                  <Grid Margin="0,7,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="50"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/>
+                      <ColumnDefinition Width="50"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="上边距" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="MTBox" Grid.Column="1" HorizontalContentAlignment="Right"/>
+                    <TextBlock Grid.Column="3" Text="下边距" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="MBBox" Grid.Column="4" HorizontalContentAlignment="Right"/>
+                  </Grid>
+                  <Grid Margin="0,7,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="50"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="框间距" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="GapBox" Grid.Column="1" Width="86" HorizontalAlignment="Left" HorizontalContentAlignment="Right"/>
+                    <TextBlock Grid.Column="2" Text="mm · 0–30 / 0–40" FontSize="11.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="边距 0–30 mm，框间距 0–40 mm"/>
+                  </Grid>
+                  <WrapPanel Margin="0,10,0,0">
+                    <Button x:Name="ApplyMarginsButton" Content="应用边距" Style="{StaticResource SmallButton}"/>
+                    <Button x:Name="ResetMarginsButton" Content="恢复默认边距" Style="{StaticResource SmallButton}"/>
+                  </WrapPanel>
+                  <TextBlock x:Name="LayoutHint" Style="{StaticResource HintText}" Text=""/>
+                  <TextBlock x:Name="PrintableInfoText" FontSize="11.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" Text="未选择打印机"/>
+                </StackPanel>
+              </Border>
+
+              <TextBlock Style="{StaticResource SectionLabel}" Text="印出与检查"/>
+              <Border Style="{StaticResource CardBorder}" Padding="12,10,12,10">
+                <StackPanel>
+                  <CheckBox x:Name="AutoTrimCheck" Content="导入时自动保守去除白边" Margin="0,2,0,2"/>
+                  <CheckBox x:Name="ShowBorderCheck" Content="印出打印框边框" Margin="0,5,0,2"/>
+                  <CheckBox x:Name="ShowCutLineCheck" Content="印出中间裁切线" Margin="0,5,0,2"/>
+                  <CheckBox x:Name="ShowCheckPromptCheck" Content="打印 / 导出前显示检查提醒" Margin="0,5,0,2" ToolTip="取消勾选后记住选择：以后不再弹出检查提醒，越界内容直接按框裁剪；空范围、打印机不可用等无法输出的问题仍会提示。每次提交打印前仍会再确认一次。"/>
+                  <TextBlock Style="{StaticResource HintText}" Text="打印框边框与裁切线默认不印，只有勾选后才会出现在输出中；空白框永远不会印出内容。"/>
+                </StackPanel>
+              </Border>
+
+              <TextBlock Style="{StaticResource SectionLabel}" Text="框操作"/>
+              <WrapPanel>
+                <Button x:Name="SwapFramesButton" Content="上下框互换" Style="{StaticResource SmallButton}"/>
+                <Button x:Name="ClearTopButton" Content="清空上框" Style="{StaticResource SmallButton}"/>
+                <Button x:Name="ClearBottomButton" Content="清空下框" Style="{StaticResource SmallButton}"/>
+                <Button x:Name="ClearAllButton" Content="全部清空" Style="{StaticResource DangerButton}" Padding="9,4,9,3" FontSize="12" Margin="0,0,5,5"/>
+              </WrapPanel>
+              <TextBlock Style="{StaticResource HintText}" Text="清空与替换都可用 Ctrl+Z 撤销。已放入的内容不会随边距自动移动，可用悬浮工具条的「适应框」重新排版。"/>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- 底栏 -->
+    <Border Grid.Row="3" Background="#FFFFFF" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="12,7,12,7">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="打印机" Style="{StaticResource FieldLabel}" Margin="0,0,5,0"/>
+          <ComboBox x:Name="PrinterCombo" Width="170" ToolTip="选择打印机；会记忆上次使用的打印机"/>
+          <Button x:Name="RefreshPrintersButton" Content="↻" Style="{StaticResource IconButton}" ToolTip="刷新打印机列表"/>
+          <Button x:Name="PrinterSettingsButton" Content="⚙" Style="{StaticResource IconButton}" Margin="2,0,8,0" ToolTip="打印机设置（打开打印机首选项）"/>
+          <TextBlock Text="份数" Style="{StaticResource FieldLabel}" Margin="0,0,5,0"/>
+          <TextBox x:Name="CopiesBox" Width="38" HorizontalContentAlignment="Right" ToolTip="1–99"/>
+          <TextBlock Text="范围" Style="{StaticResource FieldLabel}" Margin="10,0,5,0"/>
+          <ComboBox x:Name="RangeCombo" Width="144" ToolTip="只输出上框或下框时，仍是一张完整 A4 纸，不会放大"/>
+          <TextBlock Text="颜色" Style="{StaticResource FieldLabel}" Margin="10,0,5,0"/>
+          <ComboBox x:Name="ColorComboPrint" Width="74" ToolTip="黑白 / 彩色；最终效果以打印机能力为准"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" x:Name="BottomZoomPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+          <Button x:Name="ZoomOutButton" Content="−" Style="{StaticResource IconButton}" ToolTip="缩小预览"/>
+          <TextBlock x:Name="ZoomLabel" Text="100%" Width="46" TextAlignment="Center" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold"/>
+          <Button x:Name="ZoomInButton" Content="＋" Style="{StaticResource IconButton}" ToolTip="放大预览"/>
+          <Button x:Name="FitWindowButton" Content="适应窗口" Style="{StaticResource PillButton}" Margin="4,0,0,0" ToolTip="整页适应窗口"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LitePrint.Core/LitePrint.Core.csproj" />
+    <Project Path="src/LitePrint.App/LitePrint.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LitePrint.Tests/LitePrint.Tests.csproj" />
+  </Folder>
+</Solution>
