@@ -1,8 +1,10 @@
-# 轻印 LitePrint
+# 轻印 LitePrint · 财务票据排版与打印
 
 [English](README_EN.md) · [使用指南](docs/使用指南.md) · [技术说明](docs/技术说明.md) · [验收记录](docs/验收.md)
 
-把两份票据排到一张纵向 A4 上。拖入 PDF、JPG、PNG 或粘贴截图，分别调整上下两框，添加文字后打印或导出 PDF。只输出下框时，上半页留空。排版在本地完成，编辑不改动原件。
+财务报销时，把两张电子发票排在同一张 A4 上，也可以把发票和付款截图上下排列。轻印支持 PDF、JPG、PNG 和剪贴板截图。上下两框可以分别缩放、旋转、裁剪和加备注，票据在本机处理，无需上传。
+
+**[下载 Windows 10 / 11 x64 绿色版](https://github.com/jack2chloe12-debug/LitePrint/releases/download/v0.2.3/LitePrint-0.2.3-win-x64-green.zip)** · [全部版本和校验值](https://github.com/jack2chloe12-debug/LitePrint/releases)
 
 ![轻印的 A4 上下双联工作区](docs/preview.png)
 
