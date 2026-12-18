@@ -14,6 +14,13 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet build LitePrint.slnx -c Release
+      - name: Install Windows Simplified Chinese supplemental fonts
+        shell: pwsh
+        run: |
+          if (!(Test-Path "$env:WINDIR/Fonts/Deng.ttf")) {
+            Add-WindowsCapability -Online -Name Language.Fonts.Hans~~~und-HANS~0.0.1.0
+          }
+          if (!(Test-Path "$env:WINDIR/Fonts/Deng.ttf")) { throw "DengXian font unavailable" }
       - run: dotnet test LitePrint.slnx -c Release --no-build
       - run: dotnet publish src/LitePrint.App/LitePrint.App.csproj -c Release -f net10.0-windows -r win-x64 --self-contained true -o dist/main
       - run: dotnet publish src/LitePrint.App/LitePrint.App.csproj -p:IncludeWin7=true -c Release -f net6.0-windows -r win-x64 --self-contained true -o dist/legacy
